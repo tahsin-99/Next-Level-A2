@@ -1,6 +1,6 @@
 import app from "./app";
 import config from "./config";
-import { pool } from "./db/db";
+import { initDB, pool } from "./db/db";
 
 
 
@@ -9,6 +9,9 @@ const startServer=async()=>{
 
         const time= await pool.query("SELECT NOW()")
         console.log("Database connectted successfully on :" ,time.rows[0].now);
+
+        initDB()
+
         app.listen(config.port,()=>{
     console.log(`The server is running PORT ${config.port} !!`);
 })
