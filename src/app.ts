@@ -1,5 +1,6 @@
 import express from "express"
 import cors from "cors"
+import { authRoute } from "./modules/auth/auth.route"
 
 
 const app=express()
@@ -8,7 +9,7 @@ app.use(express.json())
 app.use(express.urlencoded({extended:true}))
 
 
-
+app.use('/api/v1/auth',authRoute)
 
 app.get('/', (req, res) => {
   res.send('Assignment 2 is here')
