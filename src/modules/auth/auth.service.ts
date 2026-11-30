@@ -24,14 +24,12 @@ const login = async (email: string, password: string) => {
     [email],
   );
   const user = isUserExist.rows[0];
-  if (!user || !passwordHelpers.compareHash(password, user.password)) {
+  if (!user || !( await passwordHelpers.compareHash(password, user.password))) {
     throw new Error("Invalid cridentials!!");
   }
 
   const token = jwtHelpers.generateToken({
     id: user.id,
-    name: user.name,
-    email: user.email,
     role: user.role,
   });
 

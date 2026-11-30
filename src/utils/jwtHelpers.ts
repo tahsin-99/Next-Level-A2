@@ -1,15 +1,22 @@
-import jwt ,{ JwtPayload } from "jsonwebtoken"
-import config from "../config"
-const generateToken=(payLoad:JwtPayload)=>{
-    return jwt.sign(payLoad,config.jwt_secret as string,{
-        expiresIn:"1d",
-    })
+import jwt, { JwtPayload } from "jsonwebtoken";
+import config from "../config";
+
+export interface IJwtPayload extends JwtPayload {
+  id: number;
+  role: string;
 }
 
-const verifyToken=(token:string)=>{
-    return jwt.verify(token,config.jwt_secret as string)
-}
+const generateToken = (payload: IJwtPayload) => {
+  return jwt.sign(payload, config.jwt_secret as string, {
+    expiresIn: "1d",
+  });
+};
 
-export const jwtHelpers={
-    generateToken,verifyToken
-}
+const verifyToken = (token: string): IJwtPayload => {
+  return jwt.verify(token, config.jwt_secret as string) as IJwtPayload;
+};
+
+export const jwtHelpers = {
+  generateToken,
+  verifyToken,
+};
