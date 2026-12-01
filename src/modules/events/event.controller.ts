@@ -59,11 +59,11 @@ const getSingleEvent: RequestHandler = async (req, res) => {
 const updateEvent: RequestHandler = async (req, res) => {
   try {
     const { id } = req.params;
-    const result = await eventService.updateEventFromDB(req.body, id as string);
+    const result = await eventService.updateEventFromDB(id as string,req.body );
     if (result.rowCount === 0) {
       res.status(404).json({
         success: false,
-        message: "User not found!!",
+        message: "Event not found!!",
       });
     }
     res.status(200).json({

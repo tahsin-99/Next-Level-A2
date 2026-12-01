@@ -48,7 +48,7 @@ const getSingleEventFromDB = async (id: string) => {
   return result;
 };
 
-const updateEventFromDB = async (payLoad: any, id: string) => {
+const updateEventFromDB = async (id: string, payLoad: any) => {
   const {
     title,
     description,
@@ -57,28 +57,97 @@ const updateEventFromDB = async (payLoad: any, id: string) => {
     location,
     total_seats,
     price,
-    
   } = payLoad;
+
+  const fields: string[] = [];
+  const values: any[] = [];
+  let index = 1;
+
+  if (title !== undefined) {
+    fields.push(`title = $${index}`);
+    values.push(title);
+    index++;
+  }
+
+  if (description !== undefined) {
+    fields.push(`description = $${index}`);
+    values.push(description);
+    index++;
+  }
+
+  if (category !== undefined) {
+    fields.push(`category = $${index}`);
+    values.push(category);
+    index++;
+  }
+
+  if (date !== undefined) {
+    fields.push(`date = $${index}`);
+    values.push(date);
+    index++;
+  }
+
+  if (location !== undefined) {
+    fields.push(`location = $${index}`);
+    values.push(location);
+    index++;
+  }
+
+  if (total_seats !== undefined) {
+    const soldResult = await pool.query(
+      `
+      SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+      FROM bookings
+      WHERE event_id = $1
+      AND status = 'confirmed'
+      `,
+      [id],
+    );
+
+    const sold = Number(soldResult.rows[0].sold);
+    const newAvailableSeats = total_seats - sold;
+
+    if (newAvailableSeats < 0) {
+      throw new Error(
+        "Total seats cannot be less than the tickets already sold",
+      );
+    }
+
+    fields.push(`total_seats = $${index}`);
+    values.push(total_seats);
+    index++;
+
+    fields.push(`available_seats = $${index}`);
+    values.push(newAvailableSeats);
+    index++;
+  }
+
+  if (price !== undefined) {
+    fields.push(`price = $${index}`);
+    values.push(price);
+    index++;
+  }
+
+  if (fields.length === 0) {
+    throw new Error("At least one field is required to update");
+  }
+
+  fields.push(`updated_at = NOW()`);
+
+  values.push(id);
+
   const result = await pool.query(
     `
-      UPDATE events
-      SET
-       title = COALESCE($1, title),
-      description = COALESCE($2, description),
-      category = COALESCE($3, category),
-      date = COALESCE($4, date),
-      location = COALESCE($5, location),
-      total_seats = COALESCE($6, total_seats),
-      price = COALESCE($7, price),
-      updated_at = NOW()
-    WHERE id = $8
+    UPDATE events
+    SET ${fields.join(", ")}
+    WHERE id = $${index}
     RETURNING *
-      `,
-    [title, description, category, date, location, total_seats, price, id],
+    `,
+    values,
   );
+
   return result;
 };
-
 const deleteEventFromDB=async(id:string)=>{
     const result=await pool.query(`
       DELETE FROM events WHERE id=$1

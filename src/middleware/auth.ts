@@ -3,7 +3,7 @@ import { jwtHelpers } from "../utils/jwtHelpers";
 
 
 const verifyToken: RequestHandler = (req, res, next) => {
-  console.log("Headers",req.headers);
+  
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
