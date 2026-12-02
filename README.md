@@ -112,7 +112,7 @@ Create a `.env` file in the root directory:
 ```env
 DATABASE_URL=your_postgresql_connection_string
 JWT_SECRET=your_jwt_secret
-JWT_EXPIRES_IN=7d
+JWT_EXPIRES_IN=1d
 PORT=3000
 ```
 
@@ -125,8 +125,8 @@ Create a `.env.example` file:
 ```env
 DATABASE_URL=
 JWT_SECRET=
-JWT_EXPIRES_IN=1d
-PORT=3000
+JWT_EXPIRES_IN=
+PORT=
 ```
 
 ### Environment variable description
