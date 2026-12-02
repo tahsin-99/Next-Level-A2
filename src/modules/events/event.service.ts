@@ -1,4 +1,5 @@
 import { pool } from "../../db/db";
+import AppError from "../../utils/appError";
 import { IEvent } from "./event.interface";
 
 const createEventIntoDB = async (payload: IEvent) => {
@@ -45,6 +46,9 @@ const getSingleEventFromDB = async (id: string) => {
     `,
     [id],
   );
+  if (result.rows.length === 0) {
+    throw new AppError(404, "Event not found");
+  }
   return result;
 };
 
@@ -107,8 +111,9 @@ const updateEventFromDB = async (id: string, payLoad: any) => {
     const sold = Number(soldResult.rows[0].sold);
     const newAvailableSeats = total_seats - sold;
 
-    if (newAvailableSeats < 0) {
-      throw new Error(
+     if (newAvailableSeats < 0) {
+      throw new AppError(
+        400,
         "Total seats cannot be less than the tickets already sold",
       );
     }
@@ -148,12 +153,39 @@ const updateEventFromDB = async (id: string, payLoad: any) => {
 
   return result;
 };
-const deleteEventFromDB=async(id:string)=>{
-    const result=await pool.query(`
-      DELETE FROM events WHERE id=$1
-      `,[id])
-      return result
-}
+const deleteEventFromDB = async (id: string) => {
+  const bookingResult = await pool.query(
+    `
+    SELECT id
+    FROM bookings
+    WHERE event_id = $1
+    AND status = 'confirmed'
+    `,
+    [id],
+  );
+
+  if (bookingResult.rows.length > 0) {
+    throw new AppError(
+      400,
+      "Cannot delete event with confirmed bookings",
+    );
+  }
+
+  const result = await pool.query(
+    `
+    DELETE FROM events
+    WHERE id = $1
+    RETURNING *
+    `,
+    [id],
+  );
+
+  if (result.rows.length === 0) {
+    throw new AppError(404, "Event not found");
+  }
+
+  return result;
+};
 export const eventService = {
   createEventIntoDB,
   getEventsFromDB,

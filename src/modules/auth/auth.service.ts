@@ -1,4 +1,5 @@
 import { pool } from "../../db/db";
+import AppError from "../../utils/appError";
 import { jwtHelpers } from "../../utils/jwtHelpers";
 import { passwordHelpers } from "../../utils/passwordHelpers";
 import { IUser } from "./auth.interface";
@@ -25,7 +26,7 @@ const login = async (email: string, password: string) => {
   );
   const user = isUserExist.rows[0];
   if (!user || !( await passwordHelpers.compareHash(password, user.password))) {
-    throw new Error("Invalid cridentials!!");
+    throw new AppError(401,"Invalid cridentials!!");
   }
 
   const token = jwtHelpers.generateToken({

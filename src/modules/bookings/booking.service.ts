@@ -1,4 +1,5 @@
 import { pool } from "../../db/db"
+import AppError from "../../utils/appError";
 
 
 const createBookingIntoDB=async(payLoad:{
@@ -11,18 +12,18 @@ const createBookingIntoDB=async(payLoad:{
     const eventResult=await pool.query(`
        SELECT * FROM events WHERE id=$1 
         `,[event_id])
- if (eventResult.rows.length === 0) {
-    throw new Error("Event not found");
+  if (eventResult.rows.length === 0) {
+    throw new AppError(404, "Event not found");
   }
     const event = eventResult.rows[0];
      if (event.organizer_id === attendee_id) {
-    throw new Error("Organizers cannot book their own events");
+    throw new AppError(403,"Organizers cannot book their own events");
   }
     if (new Date(event.date) <= new Date()) {
-    throw new Error("Event has already passed");
+    throw new AppError(400,"Event has already passed");
   }
    if (event.available_seats < tickets_booked) {
-    throw new Error("Insufficient seats");
+    throw new AppError(400,"Insufficient seats");
   }
    const total_price = Number(event.price) * tickets_booked;
 

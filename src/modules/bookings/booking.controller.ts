@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import { bookingService } from "./booking.service";
 
-const createBooking: RequestHandler = async (req, res) => {
+const createBooking: RequestHandler = async (req, res,next) => {
   try {
     const result = await bookingService.createBookingIntoDB(
       req.body,
@@ -12,15 +12,11 @@ const createBooking: RequestHandler = async (req, res) => {
       message: "Tickets booked successfully",
       data: result.rows[0],
     });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-      error,
-    });
+  } catch (error) {
+   next(error)
   }
 };
-const getUserBookings: RequestHandler = async (req, res) => {
+const getUserBookings: RequestHandler = async (req, res,next) => {
   try {
     const result = await bookingService.getUsersBookingFromDB(req.user.id);
 
@@ -30,15 +26,11 @@ const getUserBookings: RequestHandler = async (req, res) => {
       data: result.rows,
     });
   } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-      error,
-    });
+    next(error)
   }
 };
 
-const cancelBookingId:RequestHandler=async(req,res)=>{
+const cancelBookingId:RequestHandler=async(req,res,next)=>{
   try {
     const result=await bookingService.cancelBookingFromDB(req.params.id as string,
       req.user.id )
@@ -48,11 +40,7 @@ const cancelBookingId:RequestHandler=async(req,res)=>{
       data: result,
     });
   } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-      error,
-    });
+    next(error)
   }
 }
 export const bookingController = {

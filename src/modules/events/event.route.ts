@@ -1,13 +1,27 @@
 import { Router } from "express";
 import { eventController } from "./event.controller";
-import { authMiddleware } from "../../middleware/auth";
+import { authMiddleware } from "../../middleware/auth.middleware";
 
+const router = Router();
 
-const router=Router()
-
-router.post('/',authMiddleware.verifyToken ,authMiddleware.authorizedRoles("organizer"),eventController.createEvents)
-router.get('/',eventController.getAllEvents)
-router.get('/:id',eventController.getSingleEvent)
-router.patch('/:id',authMiddleware.verifyToken ,authMiddleware.authorizedRoles("organizer"),eventController.updateEvent)
-router.delete('/:id',authMiddleware.verifyToken ,authMiddleware.authorizedRoles("organizer"),eventController.deleteEvent)
-export const eventRoute=router
+router.post(
+  "/",
+  authMiddleware.verifyToken,
+  authMiddleware.authorizedRoles("organizer"),
+  eventController.createEvents,
+);
+router.get("/", eventController.getAllEvents);
+router.get("/:id", eventController.getSingleEvent);
+router.patch(
+  "/:id",
+  authMiddleware.verifyToken,
+  authMiddleware.authorizedRoles("organizer"),
+  eventController.updateEvent,
+);
+router.delete(
+  "/:id",
+  authMiddleware.verifyToken,
+  authMiddleware.authorizedRoles("organizer"),
+  eventController.deleteEvent,
+);
+export const eventRoute = router;
