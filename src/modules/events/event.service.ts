@@ -14,10 +14,37 @@ const createEventIntoDB = async (payload: IEvent) => {
     organizer_id,
   } = payload;
 
+  
+  if (
+    !title ||
+    !description ||
+    !category ||
+    !date ||
+    !location ||
+    total_seats === undefined ||
+    price === undefined
+  ) {
+    throw new AppError(400, "All fields are required");
+  }
+
+  
+  if (
+    typeof total_seats !== "number" ||
+    total_seats <= 0 ||
+    typeof price !== "number" ||
+    price < 0 ||
+    isNaN(Date.parse(date))
+  ) {
+    throw new AppError(400, "Invalid event data");
+  }
+
   const result = await pool.query(
-    `INSERT INTO events( title, description, category, date,location,total_seats,available_seats,price,organizer_id )
-        VALUES($1,$2,$3,$4,$5,$6,$6,$7,$8) RETURNING *
-        `,
+    `INSERT INTO events(
+      title, description, category, date, location,
+      total_seats, available_seats, price, organizer_id
+    )
+    VALUES($1,$2,$3,$4,$5,$6,$6,$7,$8)
+    RETURNING *`,
     [
       title,
       description,
@@ -29,7 +56,7 @@ const createEventIntoDB = async (payload: IEvent) => {
       organizer_id,
     ],
   );
-  delete result.rows[0].password;
+
   return result.rows[0];
 };
 const getEventsFromDB = async () => {

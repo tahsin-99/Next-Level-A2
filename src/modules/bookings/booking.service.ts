@@ -7,7 +7,14 @@ const createBookingIntoDB=async(payLoad:{
     tickets_booked:number
 }, attendee_id:number)=>{
     const {event_id, tickets_booked}=payLoad
-
+if (
+    !Number.isInteger(event_id) ||
+    event_id <= 0 ||
+    !Number.isInteger(tickets_booked) ||
+    tickets_booked <= 0
+  ) {
+    throw new AppError(400, "Invalid event ID or ticket quantity");
+  }
 
     const eventResult=await pool.query(`
        SELECT * FROM events WHERE id=$1 
@@ -96,25 +103,25 @@ const cancelBookingFromDB=async(booking_id:string,attendee_id:number)=>{
     WHERE b.id = $1
       `,[booking_id])
  if (bookingResult.rows.length === 0) {
-    throw new Error("Booking not found");
+    throw new AppError(404,"Booking not found");
   }
 
   const booking = bookingResult.rows[0];
 
  
-  if (booking.attendee_id !== attendee_id) {
-    throw new Error("You are not allowed to cancel this booking");
-  }
+ if (Number(booking.attendee_id) !== Number(attendee_id)) {
+      throw new AppError(403, "You are not allowed to cancel this booking");
+    }
 
   
   if (booking.status === "cancelled") {
-    throw new Error("Booking is already cancelled");
-  }
+      throw new AppError(409, "Booking is already cancelled");
+    }
 
   
-  if (new Date(booking.event_date) <= new Date()) {
-    throw new Error("Booking cannot be cancelled after the event has started");
-  }
+  if (new Date(booking.event_date).getTime() <= Date.now()) {
+      throw new AppError(400, "Booking cannot be cancelled after the event has started");
+    }
  const result = await pool.query(
     `
     UPDATE bookings
